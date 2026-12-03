@@ -12,11 +12,11 @@ GitHub のファイル画面（blob）で、動画・音声をその場で再生
 - No external servers, no analytics, no data collection.
 - Handles GitHub's in-page navigation (no reload needed).
 
-(Formerly "GitHub Inline Video". The repository keeps its name.)
+(Formerly "GitHub Inline Video" / `github-inline-video`. Old links redirect here.)
 
 ## Install / インストール
 
-1. Download the latest `github-inline-video-*.zip` from [Releases](../../releases) and unzip it  
+1. Download the zip attached to the [latest release](../../releases/latest) and unzip it  
    (or clone this repo and use the `src/` folder).
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and select the unzipped folder (the one containing `manifest.json`).
