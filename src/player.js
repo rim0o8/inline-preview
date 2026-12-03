@@ -16,14 +16,32 @@ function fail(text) {
   reportSize();
 }
 
-async function resolveRawUrl(url) {
-  // github.com/<owner>/<repo>/raw/... redirects to a (signed, for private repos)
-  // URL on *.githubusercontent.com that the <video> element can stream directly.
+// github.com/<owner>/<repo>/raw/... redirects to a (signed, for private repos)
+// URL on *.githubusercontent.com that the <video> element can stream directly.
+async function resolveHere(url) {
   const ctrl = new AbortController();
   const res = await fetch(url, { credentials: "include", signal: ctrl.signal });
   ctrl.abort(); // we only need the final URL, not the body
   if (!res.ok) throw new Error("HTTP " + res.status);
   return res.url;
+}
+
+// The iframe's request may go out without the GitHub login cookie (it is a
+// third-party frame inside github.com), so private files can 404 here.
+// The service worker's request does carry it.
+async function resolveInBackground(url) {
+  const res = await chrome.runtime.sendMessage({ type: "giv-resolve", url });
+  if (!res || res.error) throw new Error((res && res.error) || "no response");
+  return res.url;
+}
+
+async function resolveRawUrl(url) {
+  try {
+    return await resolveHere(url);
+  } catch (e) {
+    console.info("[GitHub Inline Video] direct fetch failed (" + e.message + "), retrying via service worker");
+    return await resolveInBackground(url);
+  }
 }
 
 async function main() {

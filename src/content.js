@@ -35,7 +35,6 @@
     iframe.className = "giv-player";
     iframe.src = chrome.runtime.getURL("player.html") + "?src=" + encodeURIComponent(rawUrl);
     iframe.allow = "fullscreen; picture-in-picture";
-    iframe.allowFullscreen = true;
     Object.assign(iframe.style, {
       display: "block",
       width: "100%",

@@ -22,7 +22,7 @@ GitHub's Content Security Policy (`media-src`) blocks `<video>` elements on gith
 
 1. `content.js` detects a video blob page and finds the "View raw" link.
 2. It embeds the extension's own `player.html` in an iframe there. Extension pages are not subject to GitHub's CSP.
-3. `player.js` resolves the `github.com/.../raw/...` URL (following the redirect to the — signed, for private repos — `*.githubusercontent.com` URL) and streams it in a normal `<video>` element.
+3. `player.js` resolves the `github.com/.../raw/...` URL (following the redirect to the — signed, for private repos — `*.githubusercontent.com` URL) and streams it in a normal `<video>` element. If the iframe's own request comes back without your GitHub session (e.g. a private repo returning 404), it asks the background service worker (`background.js`) to resolve the URL instead.
 
 ### Permissions
 
