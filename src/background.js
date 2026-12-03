@@ -1,4 +1,4 @@
-// GitHub Inline Preview — background service worker.
+// Inline Preview — background service worker.
 // Fetches github.com/.../raw/... on behalf of the extension's pages when their
 // own request does not carry the GitHub login cookie (private repositories).
 

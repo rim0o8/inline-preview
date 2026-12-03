@@ -1,4 +1,4 @@
-// GitHub Inline Preview — file pages (github.com/<owner>/<repo>/blob/...).
+// Inline Preview — file pages (github.com/<owner>/<repo>/blob/...).
 // GitHub's page CSP blocks <video>/<audio> pointing at raw files and we must not
 // run repository HTML in github.com's context, so every preview is the
 // extension's own page embedded in an iframe (see ui.js).

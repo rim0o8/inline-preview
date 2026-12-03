@@ -1,4 +1,4 @@
-// GitHub Inline Preview — media player page (video and audio).
+// Inline Preview — media player page (video and audio).
 
 const params = new URLSearchParams(location.search);
 const src = params.get("src") || "";

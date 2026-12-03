@@ -1,4 +1,4 @@
-# GitHub Inline Preview
+# Inline Preview
 
 A small Chrome extension that previews files **inline on GitHub** (and HTML in Google Drive):
 
@@ -13,7 +13,7 @@ GitHub のファイル画面（blob）で、動画・音声をその場で再生
 - No external servers, no analytics, no data collection.
 - Handles GitHub's in-page navigation (no reload needed).
 
-(Formerly "GitHub Inline Video" / `github-inline-video`. Old links redirect here.)
+The extension shows up in Chrome as **Inline Preview for GitHub & Drive**. (Formerly "GitHub Inline Video" / "GitHub Inline Preview"; the old repository links redirect here.)
 
 ## Install / インストール
 

@@ -1,4 +1,4 @@
-// GitHub Inline Preview — HTML preview page.
+// Inline Preview — HTML preview page.
 // Fetches the HTML file, inlines the files it references from the same
 // repository (CSS, scripts, images, fonts…), and hands the result to the
 // sandboxed frame. Relative paths cannot be loaded by the sandbox directly:
@@ -204,7 +204,7 @@ async function main() {
       html = await fetchDrive(driveId, authuser);
     } catch (e) {
       // Download blocked or failed: use the source text Drive is already showing.
-      console.info("[GitHub Inline Preview] Drive download failed (" + e.message + "), using the page text");
+      console.info("[Inline Preview] Drive download failed (" + e.message + "), using the page text");
       html = await textFromDrivePage();
       if (html == null) return fail("Could not load the file (" + e.message + ").");
     }
@@ -218,7 +218,7 @@ async function main() {
   }
 
   const out = await buildDocument(html);
-  if (skipped.length) console.warn("[GitHub Inline Preview] not inlined:", skipped);
+  if (skipped.length) console.warn("[Inline Preview] not inlined:", skipped);
 
   await sandboxReady;
   frame.contentWindow.postMessage({ type: "giv-render", html: out }, "*");

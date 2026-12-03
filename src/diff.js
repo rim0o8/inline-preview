@@ -1,4 +1,4 @@
-// GitHub Inline Preview — pull request diffs (github.com/<owner>/<repo>/pull/<n>/changes).
+// Inline Preview — pull request diffs (github.com/<owner>/<repo>/pull/<n>/changes).
 // GitHub shows "Binary file not shown." for media and only source for HTML.
 // For each such file we add a Before / After panel under the file header.
 //
@@ -33,7 +33,7 @@
         .then((r) => (r.ok ? r.text() : Promise.reject(new Error("HTTP " + r.status))))
         .then((html) => parseRoute(new DOMParser().parseFromString(html, "text/html")))
         .catch((e) => {
-          console.info("[GitHub Inline Preview] could not read PR data:", e.message);
+          console.info("[Inline Preview] could not read PR data:", e.message);
           return null;
         }));
     }

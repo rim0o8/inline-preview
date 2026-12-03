@@ -1,4 +1,4 @@
-// GitHub Inline Preview — Google Drive (drive.google.com/file/d/<id>/view).
+// Inline Preview — Google Drive (drive.google.com/file/d/<id>/view).
 // Drive shows .html files as source text. We add a rendered preview above it
 // (preview.html with ?drive=<id>), and hide the source until asked for.
 // Drive files have no paths, so only self-contained HTML (plus absolute URLs

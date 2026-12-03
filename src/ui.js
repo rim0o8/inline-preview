@@ -1,4 +1,4 @@
-// GitHub Inline Preview — helpers shared by the content scripts
+// Inline Preview — helpers shared by the content scripts
 // (content.js for file pages, diff.js for pull request diffs).
 
 const GIV_EXT_ORIGIN = new URL(chrome.runtime.getURL("")).origin;

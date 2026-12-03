@@ -1,4 +1,4 @@
-// GitHub Inline Preview — helpers shared by the extension's own pages
+// Inline Preview — helpers shared by the extension's own pages
 // (player.html, preview.html). These pages run on the extension origin,
 // so GitHub's page CSP does not apply to them.
 
@@ -29,7 +29,7 @@ async function viaFrameOrWorker(direct, msg) {
     try {
       return await direct();
     } catch (e) {
-      console.info("[GitHub Inline Preview] direct fetch failed (" + e.message + "), using the service worker");
+      console.info("[Inline Preview] direct fetch failed (" + e.message + "), using the service worker");
       useServiceWorker = true;
     }
   }
