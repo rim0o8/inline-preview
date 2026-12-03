@@ -34,6 +34,17 @@ async function main() {
   media.addEventListener("loadedmetadata", reportSize);
   media.addEventListener("error", () => fail("This format cannot be played in the browser."));
   new ResizeObserver(reportSize).observe(document.body);
+
+  // Play/pause requests from the PR diff panel (e.g. "Play both from start").
+  window.addEventListener("message", (e) => {
+    if (e.source !== parent || e.origin !== "https://github.com" || !e.data || e.data.type !== "giv-control") return;
+    if (e.data.cmd === "restart") {
+      media.currentTime = 0;
+      media.play().catch(() => {});
+    } else if (e.data.cmd === "pause") {
+      media.pause();
+    }
+  });
 }
 
 main();

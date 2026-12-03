@@ -4,8 +4,9 @@ A small Chrome extension that previews files **inline on GitHub file pages**:
 
 - **Video** (`.mp4`, `.webm`, `.mov`, `.m4v`, `.ogv`) and **audio** (`.mp3`, `.wav`, `.m4a`, `.aac`, `.ogg`, `.oga`, `.opus`, `.flac`) play in place of the "View raw" link.
 - **HTML** (`.html`, `.htm`) is rendered in a sandboxed preview above the source, with the CSS, scripts, images and fonts it references from the same repository.
+- **Pull requests**: in "Files changed", these files get a **Before / After** preview under the file header (only After for added files, only Before for deleted ones). Two videos can be started together with "Play both from start".
 
-GitHub のファイル画面（blob）で、動画・音声をその場で再生し、HTML をレンダリングして表示する Chrome 拡張です。
+GitHub のファイル画面（blob）で、動画・音声をその場で再生し、HTML をレンダリングして表示する Chrome 拡張です。PR の「Files changed」では変更前と変更後を並べて表示します。
 
 - Works on public **and private** repositories (uses your existing GitHub login).
 - No external servers, no analytics, no data collection.
@@ -30,6 +31,8 @@ GitHub's Content Security Policy blocks `<video>`/`<audio>` on github.com from l
 - **`player.html`** (video/audio) resolves the `github.com/.../raw/...` URL to its final — signed, for private repos — `*.githubusercontent.com` URL and streams it in a normal media element.
 - **`preview.html`** (HTML) fetches the file, inlines what it references by relative path from the same repository (stylesheets and the `url()`s inside them, scripts, images, media, icons), and passes the result to **`sandbox.html`**. That page is a [manifest sandbox page](https://developer.chrome.com/docs/extensions/reference/manifest/sandbox): it runs on an opaque origin, with no access to extension APIs, your GitHub session or github.com. Absolute URLs (CDNs, Google Fonts…) load as usual.
 
+On a pull request's "Files changed" page, `diff.js` reads the base/head commits and each file's change type from the JSON GitHub embeds in the page, and adds a Before / After panel built from the same frames, pointing at `github.com/<owner>/<repo>/raw/<commit>/<path>`.
+
 If an extension frame's own request comes back without your GitHub session (a private file returning 404), the request is made by the background service worker (`background.js`) instead.
 
 ### Permissions
@@ -47,7 +50,8 @@ If an extension frame's own request comes back without your GitHub session (a pr
   - `localStorage`/`sessionStorage` are in-memory only (reset on reload); cookies are unavailable.
   - Links to other local pages do not navigate inside the preview.
   - Scripts in the previewed HTML run (sandboxed). Only preview HTML you would also be willing to open locally.
-- If GitHub changes its file page markup, the selectors in `content.js` may need an update.
+- Pull request previews work in GitHub's current "Files changed" view (`/pull/<n>/changes`, which signed-in users get). The classic view shown to signed-out visitors is not supported.
+- If GitHub changes its page markup, the selectors in `content.js` / `diff.js` may need an update.
 
 ## License
 
