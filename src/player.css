@@ -5,14 +5,15 @@ html, body {
   overflow: hidden;
   font: 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
-video {
+video, audio {
   display: block;
   max-width: 100%;
   max-height: 720px;
   margin: 0 auto;
-  background: #000;
   border-radius: 6px;
 }
+video { background: #000; }
+audio { width: 100%; max-width: 640px; }
 #msg {
   margin: 12px;
   text-align: center;

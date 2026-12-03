@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "GitHub Inline Video",
-  "version": "1.0.0",
-  "description": "Play .mp4 / .webm / .mov files inline on GitHub file pages instead of \"View raw\".",
+  "name": "GitHub Inline Preview",
+  "version": "1.1.0",
+  "description": "Preview video, audio and HTML files inline on GitHub file pages.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -22,9 +22,15 @@
       "run_at": "document_idle"
     }
   ],
+  "sandbox": {
+    "pages": ["sandbox.html"]
+  },
+  "content_security_policy": {
+    "sandbox": "sandbox allow-scripts allow-forms allow-popups allow-modals; default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: data: blob:; style-src 'self' 'unsafe-inline' https: data: blob:; img-src * data: blob:; media-src * data: blob:; font-src * data:; connect-src *; frame-src *"
+  },
   "web_accessible_resources": [
     {
-      "resources": ["player.html"],
+      "resources": ["player.html", "preview.html", "sandbox.html"],
       "matches": ["https://github.com/*"]
     }
   ]

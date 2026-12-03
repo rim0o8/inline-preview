@@ -1,29 +1,47 @@
-// GitHub Inline Video — background service worker.
-// Resolves github.com/.../raw/... to its final *.githubusercontent.com URL.
-// Used as a fallback when the player iframe's own fetch does not carry the
-// GitHub login cookie (needed for private repositories).
+// GitHub Inline Preview — background service worker.
+// Fetches github.com/.../raw/... on behalf of the extension's pages when their
+// own request does not carry the GitHub login cookie (private repositories).
+
+function isGitHubRawUrl(href) {
+  try {
+    const u = new URL(href);
+    return u.protocol === "https:" && u.hostname === "github.com" && /^\/[^/]+\/[^/]+\/raw\//.test(u.pathname);
+  } catch {
+    return false;
+  }
+}
+
+function blobToDataUrl(blob) {
+  // FileReader is not available in service workers.
+  return blob.arrayBuffer().then((buf) => {
+    const bytes = new Uint8Array(buf);
+    let bin = "";
+    for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return "data:" + (blob.type || "application/octet-stream") + ";base64," + btoa(bin);
+  });
+}
+
+async function handle(msg) {
+  if (!isGitHubRawUrl(msg.url)) return { error: "Unsupported URL" };
+
+  if (msg.type === "giv-resolve") {
+    const ctrl = new AbortController();
+    const res = await fetch(msg.url, { credentials: "include", signal: ctrl.signal });
+    ctrl.abort(); // only the final URL is needed, not the body
+    return res.ok ? { url: res.url } : { error: "HTTP " + res.status };
+  }
+
+  if (msg.type === "giv-fetch") {
+    const res = await fetch(msg.url, { credentials: "include" });
+    if (!res.ok) return { error: "HTTP " + res.status };
+    return msg.as === "text" ? { text: await res.text() } : { dataUrl: await blobToDataUrl(await res.blob()) };
+  }
+
+  return { error: "Unknown request" };
+}
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (sender.id !== chrome.runtime.id || !msg || msg.type !== "giv-resolve") return;
-
-  let url;
-  try {
-    url = new URL(msg.url);
-  } catch {
-    sendResponse({ error: "Invalid video URL" });
-    return;
-  }
-  if (url.protocol !== "https:" || url.hostname !== "github.com" || !url.pathname.includes("/raw/")) {
-    sendResponse({ error: "Unsupported URL" });
-    return;
-  }
-
-  const ctrl = new AbortController();
-  fetch(url.href, { credentials: "include", signal: ctrl.signal })
-    .then((res) => {
-      ctrl.abort(); // only the final URL is needed, not the body
-      sendResponse(res.ok ? { url: res.url } : { error: "HTTP " + res.status });
-    })
-    .catch((e) => sendResponse({ error: e.message }));
+  if (sender.id !== chrome.runtime.id || !msg || typeof msg.type !== "string") return;
+  handle(msg).then(sendResponse, (e) => sendResponse({ error: e.message }));
   return true; // keep the channel open for the async response
 });

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>HTML preview</title>
+  <link rel="stylesheet" href="preview.css">
+</head>
+<body>
+  <p id="msg">Loading preview…</p>
+  <!-- sandbox.html is a manifest sandbox page: it runs on an opaque origin with
+       no access to extension APIs or to the GitHub session. -->
+  <iframe id="frame" src="sandbox.html" sandbox="allow-scripts allow-forms allow-popups allow-modals" hidden></iframe>
+  <script src="raw.js"></script>
+  <script src="preview.js"></script>
+</body>
+</html>
