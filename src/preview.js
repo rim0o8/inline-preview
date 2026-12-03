@@ -4,8 +4,14 @@
 // sandboxed frame. Relative paths cannot be loaded by the sandbox directly:
 // private files need your GitHub session, and raw.githubusercontent.com
 // serves CSS/JS as text/plain, which browsers refuse to apply.
+//
+// ?src=<github raw URL>            a file in a GitHub repository
+// ?drive=<file id>&authuser=<n>    a file in Google Drive (no relative files)
 
-const src = new URLSearchParams(location.search).get("src") || "";
+const params = new URLSearchParams(location.search);
+const src = params.get("src") || "";
+const driveId = params.get("drive") || "";
+const authuser = params.get("authuser") || "";
 const msg = document.getElementById("msg");
 const frame = document.getElementById("frame");
 
@@ -35,6 +41,7 @@ function fail(text) {
 // or return null for anything we should leave untouched (absolute URLs,
 // data:, anchors, root-relative paths…).
 function localRawUrl(ref, base) {
+  if (!isGitHubRawUrl(src)) return null; // Drive files have no paths to resolve
   ref = (ref || "").trim();
   if (!ref || ref.startsWith("#") || ref.startsWith("/") || /^[a-z][a-z0-9+.-]*:/i.test(ref)) return null;
   let u;
@@ -176,14 +183,38 @@ async function buildDocument(html) {
   return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
 }
 
-async function main() {
-  if (!isGitHubRawUrl(src)) return fail("Only GitHub raw file URLs are supported.");
+// Ask the Drive page (drive.js) for the text of its own source view.
+function textFromDrivePage() {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(null), 5000);
+    window.addEventListener("message", function onMsg(e) {
+      if (e.source !== parent || e.origin !== "https://drive.google.com" || !e.data || e.data.type !== "giv-text") return;
+      window.removeEventListener("message", onMsg);
+      clearTimeout(timer);
+      resolve(typeof e.data.text === "string" ? e.data.text : null);
+    });
+    parent.postMessage({ type: "giv-need-text" }, "https://drive.google.com");
+  });
+}
 
+async function main() {
   let html;
-  try {
-    html = await fetchRaw(src, "text");
-  } catch (e) {
-    return fail("Could not load the file (" + e.message + ").");
+  if (driveId) {
+    try {
+      html = await fetchDrive(driveId, authuser);
+    } catch (e) {
+      // Download blocked or failed: use the source text Drive is already showing.
+      console.info("[GitHub Inline Preview] Drive download failed (" + e.message + "), using the page text");
+      html = await textFromDrivePage();
+      if (html == null) return fail("Could not load the file (" + e.message + ").");
+    }
+  } else {
+    if (!isGitHubRawUrl(src)) return fail("Only GitHub raw file URLs are supported.");
+    try {
+      html = await fetchRaw(src, "text");
+    } catch (e) {
+      return fail("Could not load the file (" + e.message + ").");
+    }
   }
 
   const out = await buildDocument(html);

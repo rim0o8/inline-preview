@@ -21,7 +21,21 @@ function blobToDataUrl(blob) {
   });
 }
 
+async function fetchDrive(id, authuser) {
+  if (!/^[\w-]{10,200}$/.test(id || "") || !/^\d{0,2}$/.test(authuser || "")) return { error: "Invalid Drive file" };
+  let url = "https://drive.google.com/uc?export=download&id=" + encodeURIComponent(id);
+  if (authuser) url += "&authuser=" + authuser;
+  const res = await fetch(url, { credentials: "include" });
+  if (!res.ok) return { error: "HTTP " + res.status };
+  // A sign-in page or other interstitial would also be HTML; only accept the
+  // actual download host.
+  const host = new URL(res.url).hostname;
+  if (host !== "drive.usercontent.google.com" && !host.endsWith(".googleusercontent.com")) return { error: "Download not available" };
+  return { text: await res.text() };
+}
+
 async function handle(msg) {
+  if (msg.type === "giv-drive") return fetchDrive(msg.id, msg.authuser);
   if (!isGitHubRawUrl(msg.url)) return { error: "Unsupported URL" };
 
   if (msg.type === "giv-resolve") {

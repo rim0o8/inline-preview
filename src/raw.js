@@ -67,3 +67,10 @@ async function fetchRaw(url, as) {
   }, { type: "giv-fetch", url, as });
   return as === "text" ? res.text : res.dataUrl;
 }
+
+// A Google Drive file's contents, downloaded by the service worker with your
+// Google session. `authuser` picks the signed-in account (Drive's /u/<n>/).
+async function fetchDrive(id, authuser) {
+  const res = await askServiceWorker({ type: "giv-drive", id, authuser });
+  return res.text;
+}
