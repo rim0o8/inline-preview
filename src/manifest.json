@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Inline Preview for GitHub & Drive",
-  "version": "1.4.0",
-  "description": "Preview video, audio and HTML files inline on GitHub (file pages and pull request diffs), and HTML, video and audio files in Google Drive.",
+  "version": "1.5.0",
+  "description": "Preview video, audio and HTML files inline on GitHub (file pages, pull request diffs and release assets), and HTML, video and audio files in Google Drive.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
@@ -25,7 +25,8 @@
       "js": [
         "ui.js",
         "content.js",
-        "diff.js"
+        "diff.js",
+        "release.js"
       ],
       "run_at": "document_idle"
     },

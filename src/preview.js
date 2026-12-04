@@ -50,8 +50,11 @@ function localRawUrl(ref, base) {
   } catch {
     return null;
   }
-  const repoRaw = new URL(src).pathname.split("/").slice(0, 4).join("/") + "/";
-  if (u.origin !== "https://github.com" || !u.pathname.startsWith(repoRaw)) return null;
+  // Stay inside the same repository's raw files, or the same release's assets
+  // (/<owner>/<repo>/releases/download/<tag>/).
+  const parts = new URL(src).pathname.split("/");
+  const root = parts.slice(0, parts[3] === "releases" ? 6 : 4).join("/") + "/";
+  if (u.origin !== "https://github.com" || !u.pathname.startsWith(root)) return null;
   u.search = "";
   u.hash = "";
   return u.href;

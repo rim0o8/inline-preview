@@ -5,7 +5,7 @@
 function isGitHubRawUrl(href) {
   try {
     const u = new URL(href);
-    return u.protocol === "https:" && u.hostname === "github.com" && /^\/[^/]+\/[^/]+\/raw\//.test(u.pathname);
+    return u.protocol === "https:" && u.hostname === "github.com" && /^\/[^/]+\/[^/]+\/(raw|releases\/download)\//.test(u.pathname);
   } catch {
     return false;
   }

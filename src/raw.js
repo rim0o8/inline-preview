@@ -2,11 +2,12 @@
 // (player.html, preview.html). These pages run on the extension origin,
 // so GitHub's page CSP does not apply to them.
 
-// Only github.com/<owner>/<repo>/raw/... URLs are ever fetched.
+// Only github.com/<owner>/<repo>/raw/... files and release assets
+// (github.com/<owner>/<repo>/releases/download/<tag>/<name>) are ever fetched.
 function isGitHubRawUrl(href) {
   try {
     const u = new URL(href);
-    return u.protocol === "https:" && u.hostname === "github.com" && /^\/[^/]+\/[^/]+\/raw\//.test(u.pathname);
+    return u.protocol === "https:" && u.hostname === "github.com" && /^\/[^/]+\/[^/]+\/(raw|releases\/download)\//.test(u.pathname);
   } catch {
     return false;
   }

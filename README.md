@@ -7,9 +7,10 @@ A small Chrome extension that previews files **inline on GitHub** and in **Googl
 - **Google Drive**:
   - `.html` files opened in Drive (`drive.google.com/file/d/<id>/view`) are rendered instead of shown as source ("Show source" brings the source back).
   - Videos and audio get a **▶ Play original file** button that plays the uploaded file directly — no waiting while Drive says *"We're processing this video"* (the player opens by itself in that case).
+- **Releases**: video, audio and `.html` assets of a release get a **Preview** button that plays or renders them under the asset row (an HTML report can use CSS, scripts and images attached to the same release).
 - **Pull requests**: in "Files changed", these files get a **Before / After** preview under the file header (only After for added files, only Before for deleted ones). Two videos can be started together with "Play both from start".
 
-GitHub のファイル画面（blob）で、動画・音声をその場で再生し、HTML をレンダリングして表示する Chrome 拡張です。PR の「Files changed」では変更前と変更後を並べて表示します。Google Drive では HTML ファイルをレンダリングし、「処理中」でまだ再生できない動画も元ファイルからすぐ再生できます。
+GitHub のファイル画面（blob）で、動画・音声をその場で再生し、HTML をレンダリングして表示する Chrome 拡張です。PR の「Files changed」では変更前と変更後を並べて表示し、Release の添付ファイル（動画・音声・HTML）もその場でプレビューできます。Google Drive では HTML ファイルをレンダリングし、「処理中」でまだ再生できない動画も元ファイルからすぐ再生できます。
 
 - Works on public **and private** repositories (uses your existing GitHub login).
 - No external servers, no analytics, no data collection.
@@ -33,6 +34,8 @@ GitHub's Content Security Policy blocks `<video>`/`<audio>` on github.com from l
 
 - **`player.html`** (video/audio) resolves the `github.com/.../raw/...` URL to its final — signed, for private repos — `*.githubusercontent.com` URL and streams it in a normal media element.
 - **`preview.html`** (HTML) fetches the file, inlines what it references by relative path from the same repository (stylesheets and the `url()`s inside them, scripts, images, media, icons), and passes the result to **`sandbox.html`**. That page is a [manifest sandbox page](https://developer.chrome.com/docs/extensions/reference/manifest/sandbox): it runs on an opaque origin, with no access to extension APIs, your GitHub session or github.com. Absolute URLs (CDNs, Google Fonts…) load as usual.
+
+On a release page, `release.js` adds the same frames for assets, pointing at `github.com/<owner>/<repo>/releases/download/<tag>/<name>` (which redirects to `*.githubusercontent.com`, like raw files).
 
 On a pull request's "Files changed" page, `diff.js` reads the base/head commits and each file's change type from the JSON GitHub embeds in the page, and adds a Before / After panel built from the same frames, pointing at `github.com/<owner>/<repo>/raw/<commit>/<path>`.
 
@@ -62,7 +65,7 @@ If an extension frame's own request comes back without your GitHub session (a pr
 - Google Drive video/audio: the original file is played as uploaded, so only formats Chrome can decode play (e.g. H.264 `.mp4`/`.mov` yes, most `.avi`/`.wmv` no). There is no quality switching, and it is the full-size original.
 - Google Drive HTML: only self-contained HTML renders fully (absolute URLs such as CDNs work). Drive has no file paths, so relative CSS, scripts and images are not resolved. Only the file page (`/file/d/<id>/view`) is supported.
 - Pull request previews work in GitHub's current "Files changed" view (`/pull/<n>/changes`, which signed-in users get). The classic view shown to signed-out visitors is not supported.
-- If GitHub or Drive changes its page markup, the selectors in `content.js` / `diff.js` / `drive.js` may need an update.
+- If GitHub or Drive changes its page markup, the selectors in `content.js` / `diff.js` / `release.js` / `drive.js` may need an update.
 
 ## License
 
